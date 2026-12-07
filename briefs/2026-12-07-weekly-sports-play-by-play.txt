@@ -1,0 +1,79 @@
+CIVIX WEEKLY BRIEF, WEEK OF NOVEMBER 30. SPORTS PLAY BY PLAY.
+
+A NOTE BEFORE OPENING DAY
+
+This week's brief is told as a sports broadcast: an announcer, a sideline reporter, a color commentator in the booth. Every score, every date, every line of dialogue about what actually happened in the code and the test results is real and pulled from the project's own records. The broadcast booth, the banter, and the stadium are the only invented parts, and they're clearly just the frame holding the facts together.
+
+ANCHOR: Good morning, and welcome back to the broadcast booth. Tonight we are covering a week that, box score wise, is about as quiet as this season has gotten. One final score up top for anyone in a hurry: zero new plays from the coding staff, six straight green outings from the automated test crew, and then a late stumble on the road, in Boston, that was not actually CiViX's fault. Let's go down to the sideline.
+
+THE SCOREBOARD: NO NEW PLAYS CALLED
+
+SIDELINE REPORTER: Thanks. I'll tell you straight: I checked the play log going back eight days, and there is nothing in it. Not one commit to the main line of code since November 19th. That was eighteen days ago now, and it was a small polish, cleaning up a stray space before punctuation in DIG's new "Where it stands" feature. Before that, on the same day, came the real headline of the season so far: the DIG fast track. That's the play where a citizen can revisit a topic they already raised, ask CiViX to dig into it again without rebuilding their whole manifesto, see a plain "Now, Latest, Next" summary of where the issue stands, follow it with one tap, and get it added both to their manifesto and to their Take Action watchlist in the same motion. That was a genuinely big play, and it's still the newest thing on the field. Since then: nothing. No new commits, no new pull requests opened, none merged. It's a bye week for the coding roster.
+
+ANCHOR: A bye week. Walk me through what that actually means for the fans at home who don't follow box scores for a living.
+
+SIDELINE REPORTER: It means the founder didn't write or ship any new code this week. No bug fixes landed, no features landed, nothing changed on the live site because of a developer's hand. Whatever a citizen sees on mycivix-dot-com this week is exactly what they would have seen last week too.
+
+ANCHOR: Any penalty flags for that, or is a bye week sometimes exactly the right call?
+
+SIDELINE REPORTER: No flag from me. Teams rest. The question worth asking is what's sitting in the equipment room while the roster rests, and that's actually where tonight's real story is. Let's go up to the booth for that.
+
+THE BOOTH: TWENTY PLAYS DRAWN UP, NONE OF THEM RUN
+
+COLOR COMMENTATOR: Thanks. So here's what I found when I pulled the full game film, not just this week's. CiViX has an automated night crew. Every night, after the daily test run, it goes looking for whatever broke, works out why, writes an actual fix, puts it on its own branch, and opens a pull request so a human can review it and send it into the game. That's been running since early October. And when I counted up every pull request that crew has ever opened, I found twenty of them. All twenty are still open. None of them, not one, has been merged.
+
+ANCHOR: None. In two months.
+
+COLOR COMMENTATOR: None, in two months. The oldest is from October 6th, when a nightly run failed because of a GitHub runner outage, not CiViX's own code, and the crew wrote that up and filed it anyway so there'd be a record. The newest is from November 24th: a fix for the layout checker crashing when an upstream service sends back a late error partway through a response. In between there's a string of real, useful-sounding work. Several fixes for a recurring false alarm where a bill's status was getting mislabeled "Introduced" when it was actually just being reassigned between sponsors, a bit of legislative paperwork shuffling that CiViX's own status checker was reading as if it were brand new legislation. A fix for committee names, so a bill sent to a Select Committee or a Joint Committee doesn't fall through the cracks the way a bill sent to an ordinary standing committee does. A fix for the phone layout checker itself crashing, more than once, when the network connection to a live service resets mid-stream. These all read like solid, specific diagnostic work. The night crew isn't just flagging red lights, it's finding the actual wiring problem and proposing the actual fix.
+
+ANCHOR: So why would twenty good plays sit on the clipboard?
+
+COLOR COMMENTATOR: That I can't tell you from the game film alone, I can only tell you what the film shows. What I can say is that this is worth the founder's attention, because a pull request that never gets reviewed isn't doing anyone any good sitting in a folder. Either they're worth merging, which means the fixes they describe are currently NOT live on the site despite having been diagnosed and solved weeks ago, or some of them are stale or superseded by now and ought to be closed out so the queue reflects reality. Either way, twenty open and zero resolved is a number that should probably not keep growing untouched.
+
+ANCHOR: Noted. Let's check in on tonight's actual test results, since that's the one place the roster was still active this week even without new code.
+
+THE PLAY BY PLAY: SIX CLEAN INNINGS, THEN A LATE SCRATCH IN BOSTON
+
+ANCHOR: Here's the setup for anyone just tuning in. Even in a week with no new code, CiViX runs a nightly away game: it checks the live, real production site itself, not a simulation, against eleven real-world tests. Does a real bill load with a real status. Does a citizen's state legislature data load for a real ZIP code. Does a covered city's municipal calendar load. Does a federal representative lookup resolve from a ZIP code. That kind of thing. Separately, every page gets checked at three different phone screen sizes to make sure nothing scrolls sideways or breaks. Let's go frame by frame through this week's results.
+
+SIDELINE REPORTER: Saturday, November 29th: full green, every test passed. Tuesday, December 1st: green again. Wednesday the 2nd: green. Thursday the 3rd: green. Friday the 4th: green. Saturday the 5th: green. That's six straight nights without a single failure, across both the offline regression suite and the live production checks. That is a genuinely strong run, especially given that it's six nights of a system checking itself against real external data sources that CiViX doesn't control, and none of those external sources threw anything unusual at it.
+
+ANCHOR: And then Sunday.
+
+SIDELINE REPORTER: And then Sunday, December 6th, the string ends. One test failed, out of eleven live checks, and it's worth being precise about which one, because it tells you a lot about where the actual risk lives. It was the municipal data check for Boston, one of the eight cities whose city council calendar CiViX currently covers. The test tried to pull Boston's legislative calendar and got back an error: the message was, in plain terms, that Boston's own legislative data system returned a server error, a five-hundred, which in web terms just means "something broke on their end, not yours." CiViX wasn't asking the wrong question or handling the answer wrong. The city's own system didn't answer at all that night.
+
+ANCHOR: So not a CiViX bug.
+
+SIDELINE REPORTER: Correct, and this is a pattern worth knowing, because it's shown up before. CiViX leans on other people's systems for almost everything: bill data from Congress's own API, state legislative data from OpenStates, headlines from a news wire, city council calendars from a system called Legistar that eight different cities each run their own copy of. When one of those outside systems has a bad night, CiViX's own nightly test correctly notices and flags it, because that's exactly what the test is built to catch. But it shows up looking identical to CiViX's own code breaking unless someone reads the actual error message closely, the way we just did. Everything else that same night, the rest of the live checks, the full offline test suite, the phone layout checker across every page, all of it passed clean. One outside system, one bad night, in one of eight cities.
+
+COLOR COMMENTATOR: And here's the part that connects back to what I found in the booth. Historically, when a nightly test trips like that, the automated night crew goes to work, figures out whether it's CiViX's fault or an outside outage, and either writes a fix or files a note explaining it wasn't CiViX's problem. That's exactly what happened on October 6th with the GitHub outage I mentioned. But as of this morning, there's no new branch and no new pull request for Sunday's Boston stumble. There's also been a stretch before that, back on the 26th and 27th of November, where the nightly run failed and, again, no follow-up branch shows up afterward. The most recent one on record is still that November 24th fix. So either the night crew looked at these and correctly judged there was nothing worth a fix, the way it did back in October, and just didn't leave a paper trail that choice, or the night crew itself has been quieter than usual the past couple of weeks. I can't tell which from here, but it lines up with something else worth flagging while we're being thorough.
+
+ANCHOR: Which is?
+
+COLOR COMMENTATOR: The listening briefs. CiViX delivers the founder a short daily brief most days, and this weekly one. Looking at the archive, the daily briefs ran reliably through November 24th and then stopped. The only one that landed in the twelve days since is last week's weekly brief, on November 30th. So the same calendar window where the pull request queue went quiet is the same window where the daily briefs went quiet. I want to be careful here and not overstate what I actually know: I can see that both things paused around the same date, I can't see why from where I'm sitting. But two automated routines going quiet in the same stretch is worth a human eye, not just a coincidence to shrug off.
+
+ANCHOR: Fair enough, flagged and not overstated. Let's take a quick break from the field and look at what's actually queued up for the week ahead, now that the bye week is presumably over.
+
+HALFTIME: THE PLAYBOOK FOR THE COMING WEEK
+
+ANCHOR: Welcome back. No new plays this week, but the playbook for the next one is not empty, it's actually fairly full. Let's go through it like a team preparing for next Sunday.
+
+SIDELINE REPORTER: First and most concrete: that pull request backlog needs a decision, not necessarily all twenty at once, but a start. Reading through even a handful, closing out the ones that are stale and merging the ones that are still good, would turn two months of diagnostic work into actual improvements a citizen benefits from, instead of a drawer full of unused game plans.
+
+SIDELINE REPORTER: Second, the app store push, which has been the standing project since late September. The remaining work splits into two halves. One half is an audit of what CiViX actually calls its "advocating effectively" promise: checking that the federal representative lookup, the way a docket item gets classified, and the municipal events data are all solid, since the municipal half in particular, as we just saw with Boston, leans on outside systems that can have a bad night. The other half is the paperwork every app needs before it can go in a store: a Privacy Policy page and a Terms page, neither of which exist yet, plus the store's own metadata and privacy questionnaires, plus testing on an actual Android device for Google's Play Store process, which hasn't started because there isn't an Android test device yet. The plan all along has been to ship free, with no in-app purchases at launch, so none of that paperwork needs to cover monetization.
+
+COLOR COMMENTATOR: Third, there's a running list of smaller known issues worth keeping on the roster sheet even though none of them are urgent. Sending a message to a federal representative still ends in copy and paste rather than a one-button send, and that's expected to stay that way, since there's no reliable public email address for congressional offices and CiViX has made a firm decision never to try to script around a government website's bot protections to fake one. Municipal coverage is at eight cities, all running the Legistar system, and growing that list means verifying each new city one at a time, there's no single nationwide source the way there is for state and federal bills. Matching a ZIP code to a congressional district is still best-effort, because ZIP codes don't line up perfectly with district lines. A few small print labels on two pages are still sitting right at the readable-text floor the phone checker allows. And there's one unresolved oddity from testing: a bill about an aircraft, an MQ-9 drone, once got mistakenly filed under "Housing affordability" in a test citizen's results, a false match nobody has traced to its root cause yet.
+
+ANCHOR: Any of those urgent enough to interrupt a vacation over?
+
+COLOR COMMENTATOR: No. None of them are citizen-facing emergencies tonight. They're the kind of list a team keeps taped inside a locker, not a two-minute warning.
+
+THE WIDER LENS: WHAT THIS WEEK LOOKS LIKE FROM THE STANDS
+
+ANCHOR: Before we close, let's take the view from the cheap seats for a second: what does a quiet week like this actually look like to the person CiViX is built for.
+
+SIDELINE REPORTER: Picture a citizen who opened the app on, say, Wednesday of this week. From where they're sitting, nothing changed, and for CiViX's core promise, that's actually fine. Nobody noticed a gap, because there wasn't one: six straight nights of real production checks said the bill data, the state legislature data, federal reps, and the stance checker all kept working exactly as they did the week before. A quiet week on the scoreboard isn't automatically a quiet week for the citizen, and this one wasn't, because the thing keeping watch over the site kept watching every single night regardless of whether a developer touched anything.
+
+COLOR COMMENTATOR: I'd add the honest flip side of that, as the risk worth sitting with. The whole value of an automated night crew that catches problems and writes fixes is that someone eventually looks at what it hands back. Twenty pull requests sitting untouched for up to two months is the kind of thing that looks completely fine for a long stretch, right up until the day one of those unmerged fixes was actually hiding a real, live problem a citizen would have hit. Nothing in this week's test results says that's happening right now, every live check but one Boston outage came back clean. But a queue that only grows and never empties is worth treating as a standing risk, not background noise, precisely because it's easy to keep ignoring exactly when it's safe to ignore, until the one week it isn't.
+
+ANCHOR: That's the broadcast for this week. The scoreboard: no new code, six clean nights of live testing, one outside outage in Boston that wasn't CiViX's fault, and a twenty-deep bench of unreviewed fixes worth a look when there's time for it. From the booth, that's a good week for citizens using the app today, and a reasonable moment to clear out the equipment room before the next one starts. Thanks for listening, and we'll see you next week.
