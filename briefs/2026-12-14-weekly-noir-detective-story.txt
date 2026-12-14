@@ -1,0 +1,87 @@
+CIVIX WEEKLY BRIEF, WEEK OF DECEMBER 8. A NOIR DETECTIVE STORY.
+
+A NOTE BEFORE WE START
+
+This week's brief is told as a detective story. The voice, the trench coat, the late nights under one bare bulb — all of that is invented, just a frame to hang the facts on. Every case, every date, every error message, every pull request number in this story is real, pulled straight from the project's own records: the code history, the test results, and the list of unresolved fixes sitting open on GitHub. When I say "invented," it's just this narrator talking. Nothing else is.
+
+THE TIP
+
+The call came in on a Monday morning, the kind of gray that makes you reach for a second coffee before you've finished the first. Someone wanted to know what had happened at CiViX this week. Not what had been promised. What had actually happened.
+
+I pulled the file. It was thinner than I expected.
+
+CASE FILE ONE: THE VANISHING DEVELOPER
+
+Here's the first thing that didn't add up. I went looking for commits — that's the term for a saved, recorded change to the code, a little entry in the ledger that says "this is what changed, and why." In a normal week, there are a handful. This week, there were zero. Not one single line of code had been touched in the eight days I was asked to cover.
+
+So I went back further. The last time anyone touched this code was November the nineteenth. Today is December the fourteenth. That's twenty-five days of complete silence in the code itself — the developer just gone, no note, no forwarding address.
+
+What was the last thing anyone did before going dark? Two things, actually, and they're worth knowing because they're good work. The team had shipped something called the DIG fast track — DIG being CiViX's tool for checking what a topic's sources are actually saying, compared against each other. The fast track added a feature called "Where it stands": one clean summary per topic, telling a citizen what's happening now, what's coming next, and what to watch for, with links to where that came from. It remembers how old that summary is — "saved five hours ago" instead of just a clock time that doesn't tell you if it's fresh or stale. It compares each source against its own last take, so it can tell a citizen "same position" or "shifted since you last checked." And it added a one-tap "Follow," which adds a topic straight into a citizen's manifesto — that's CiViX's word for the private profile of what a person cares about — and onto their watch list, so they get nudged later if something moves. Stop following undoes exactly what Follow did. That's a real, useful piece of work, and it's sound engineering: careful about not duplicating state, careful about undo.
+
+The very last commit, right before the silence, was a tiny polish: a stray space before a punctuation mark, left behind when the system stripped out citation links from a web search result. Somebody noticed it, in a one-line description, somebody fixed it. And then — nothing. Twenty-five days.
+
+Was this a problem? Not necessarily. People take breaks. Code that works doesn't need to be touched just to look busy. But a quiet developer and a quiet repository don't mean a quiet system. The system kept running, kept checking itself every night, and that's where the next two cases come from.
+
+CASE FILE TWO: THE PAPER TRAIL NOBODY PICKED UP
+
+CiViX has an automated nightly investigator. Every night, after the regular test suite runs, if anything's gone wrong, this investigator goes looking for the root cause, writes a fix, tests that fix, and leaves it sitting in a numbered folder — a pull request, in the trade, meaning a proposed change waiting for someone to look it over and let it into the real codebase — on its own separate branch, never touching the main line of the project directly.
+
+I went and counted those folders. Twenty of them. Sitting open. Every single one, going back to October the sixth, is still open. Not one has been looked at, approved, and merged in.
+
+That's the real headline of this case. The investigator has been doing its job. It keeps finding things, keeps writing fixes, keeps filing its reports. Nobody's reading the reports.
+
+And here's where it gets interesting, because the twenty reports aren't twenty different problems. They're mostly the same two problems, over and over, under different names.
+
+The first one: a bill's status getting mislabeled. When a bill in Congress has something routine and paperwork-ish happen to it — a sponsor gets swapped out, or it gets referred to a special, select, or joint committee as part of ordinary business — CiViX's status logic was reading that as if the bill had just been freshly introduced, from scratch. To a citizen checking in on something they care about, that's confusing: a bill that's actually well along in the process suddenly looks brand new again. I counted at least ten separate nightly reports chasing some version of this exact bug — October the tenth, the twenty-first, the thirtieth, November the fourth, fifth, seventh, eighth, ninth, thirteenth, the nineteenth, and the twenty-first. Ten attempts at closing the same case, and because none of the fixes ever got merged into the real code, the bug kept walking back in through the same door a few nights later, wearing a slightly different hat — sponsor transfer one week, committee referral the next.
+
+The second recurring one: the nightly layout checker — the tool that makes sure every page looks right on a phone screen — kept crashing when a network connection reset partway through, mid-stream, while it was checking a page through its proxy. Five separate nightly reports chased that one too: October the twenty-eighth, November the third, the fifteenth, the seventeenth, the twenty-fourth. Same crash, same fix pattern proposed five times, never applied once.
+
+So the automated watchman has been doing exactly what it was built to do. It's the follow-through that broke down. Twenty case files on the desk, and the desk sergeant never came in to stamp them.
+
+CASE FILE THREE: THE BOSTON STONEWALL
+
+Now to this week specifically — the one I was actually sent to cover.
+
+CiViX pulls real municipal government data — city council agendas, hearings, votes — for eight cities, through a system called Legistar, which is the software a lot of city governments use to publish their legislative business. Boston is one of the eight. Every single night, CiViX's own test suite checks that Boston's data is actually loading, because a citizen in Boston who's built a manifesto around local issues is counting on it.
+
+Starting the evening of December the sixth, that check has failed. Every single night since — the sixth, the eighth, twice that day, the tenth, the eleventh, the twelfth, the thirteenth, and again early this morning, the fourteenth. Eight straight nights. The error is identical every time: Boston's own Legistar system is answering CiViX's request with an HTTP 403. In plain terms, "403" means access denied — the door isn't jammed or missing, it's being actively refused. Something on Boston's end, or somewhere between CiViX's server and Boston's server, has decided CiViX isn't allowed through anymore.
+
+I want to be precise about what I do and don't know here, because a good detective doesn't pad the file with guesses dressed up as facts. I don't know why Boston is refusing the request — whether it's a rate limit, a changed security rule, a blocked server address, or something else on Legistar's side. I only have the one test, checking the one city, so I can't tell you whether this is a Boston-only lockout or a wider Legistar problem that just happens to be caught here through Boston. What I can tell you is that it's been consistent, not a flicker — eight for eight, same error, same city, over more than a week — and that nobody has gone back in to look at it, because nobody's gone back into the code at all since November the nineteenth.
+
+On Monday the eleventh, this stonewall had company for one night: the sponsor-reassignment bug from Case File Two paid a visit too, flagging a federal bill's status as wrong in that one run. It hasn't been back since — Boston, so far, has been the lone, stubborn holdout.
+
+THE QUIET ONES
+
+Not every witness in this case has something bad to say, and it's worth giving them their moment. The rest of the automated test suite — the part that checks the core logic offline, with no live data at all, and the part that checks every page's layout on a simulated phone screen — came back clean every single one of those eight nights. No exceptions. That matters. It means the actual code that CiViX runs hasn't broken. Nothing a citizen does inside the app — building a manifesto, checking their top three issues, reading a DIG summary — depends on anything that's currently failing. This is a door slamming shut from the outside, on one specific external government data source, not a crack forming in CiViX's own foundation.
+
+THE SNITCH GOES QUIET
+
+Here's the detail that nagged at me the whole way through this case. The nightly investigator — the one that filed all twenty of those open reports — hasn't filed a single new one since November the twenty-fourth. But the test failures didn't stop on November the twenty-fourth. They kept going, on and off, right through this week's Boston trouble.
+
+I don't have the investigator's own logbook in front of me, so I'm not going to tell you with false confidence why it went quiet. Maybe it decided a new report on the same root cause as an already-open one wasn't worth filing twice. Maybe something else stopped it cold. What I can tell you plainly is what the record shows: the watchman kept finding trouble well into December, and stopped leaving written reports about it three weeks before that trouble started again. That gap is itself worth someone's attention, separate from Boston, separate from the backlog.
+
+WHAT THE FALL ACTUALLY BUILT
+
+Before I close this file, it's worth remembering this isn't a story about a project standing still. The quiet month followed a genuinely busy fall, and the record shows it. Back on October the fifth, the team made a deliberate, values-driven call: CiViX would stop sending email to government officials on a citizen's behalf entirely. State legislators now get an "open in your mail app" button instead — the email goes out from the citizen's own account, in their own name, so it's accountable and the office can actually write back. That's the kind of decision that costs a little convenience to buy a lot of trust, and it lines up exactly with CiViX's promise never to act for a citizen behind their back. The same week brought an educators page, teaching how CiViX fits into a civics classroom. And on October the sixth, an experimental page quietly went up — "Not with my tax dollars," letting a citizen look at where federal money actually goes, line by line, and register an objection in their own words, without the page claiming a citizen can actually withhold any tax, which would be both illegal and untrue. Then came the DIG fast track in November, the work this case opened with. None of that is undone by a quiet December. It's just further back in the file than this week's story.
+
+THE WEEK AHEAD
+
+Three things belong on the desk when the detective's coat comes off and the ordinary workweek starts again.
+
+First, somebody needs to actually look at Boston. Not re-run the test and hope — open a browser or a terminal, make the same request Legistar is refusing, and find out whether this is a rate limit that'll clear on its own, a changed access rule that needs a new approach, or something that needs a message to Boston's own IT people. Eight nights of the identical refusal is long enough that it won't fix itself by waiting.
+
+Second, that backlog of twenty open pull requests needs a real look, not twenty separate ones. Group them by what they actually fix — the bill-status mislabeling family, the layout-checker crash family — and for each family, pick the best version of the fix (the most recent attempt is usually the most refined one) and merge exactly that one in, then close out the older duplicates. That single afternoon of housekeeping would quiet most of the nightly investigator's recurring complaints for good, instead of letting the same two bugs get re-diagnosed every week or two indefinitely.
+
+Third, somebody should find out why the investigator stopped writing new reports on November the twenty-fourth, even once trouble returned. An automated watchman that silently stops reporting is a different kind of risk from one that reports and gets ignored — this one's quieter, and easier to miss entirely.
+
+A WIDER LENS
+
+Here's the thought I keep coming back to, the one a detective takes home at the end of a case like this one. CiViX's whole promise to a citizen rests on two words: it genuinely gets to know you, and it genuinely stands up for you. Neither one of those promises depends on the code being perfect. They depend on the gap between "something broke" and "somebody noticed and it got fixed" staying small.
+
+This week, that gap wasn't small. It was twenty folders deep and three weeks wide. The automation did exactly what it was asked to do — it watched, all night, every night, and wrote down everything it found, faithfully, even the same thing twice. That's not a failure of the system. The failure, if there is one, is a very human one, and a very familiar one for anyone running something mostly alone: the machine that watches is only half the job. Someone still has to read what it wrote down.
+
+Picture, for a moment — and this part's invented, a thought experiment, not a report — a citizen in Boston right now, someone who built a manifesto specifically because they care about what's happening at City Hall. They're not checking GitHub. They don't know what a 403 is, and they shouldn't have to. They just know whether the thing they were promised shows up when they open the app. For eight nights running, on the one piece of this story we can actually verify, the answer behind the scenes has been no. The app itself didn't show them an error — the live tests simply confirmed, quietly and repeatedly, that the door was closed. That's the sort of failure that's easy for a solo founder to miss entirely, precisely because nothing crashes, nothing pages anyone at two in the morning, and the only trace of it is a green checkmark that should have been red resting unread in a stack of twenty others just like it.
+
+Case closed, for this week. File's open for next week's detective to pick back up.
+
+END OF BRIEF.
