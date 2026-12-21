@@ -1,0 +1,91 @@
+CIVIX WEEKLY BRIEF, WEEK OF DECEMBER 15. A PODCAST INTERVIEW BETWEEN A HOST AND CIVIX ITSELF.
+
+A NOTE BEFORE WE START
+
+This week's brief is told as an interview. There is no real recording and no real voice — CiViX is a piece of software, not a guest who can sit down at a microphone. That part is invented, for the sake of telling the story out loud. Every fact inside the interview — every date, every number, every file name, every test result — is real, pulled straight from the project's own commit history and its public test records on GitHub. Where the imagined host and the imagined CiViX are just talking, that's clearly marked by who's speaking. Nothing about the facts is dressed up.
+
+HOST: Thanks for being here. Let's start with the obvious question. What happened this week?
+
+CIVIX: Almost nothing. And I mean that literally, not as a figure of speech. I went and looked at the project's commit history — that's the record of every change anyone has made to my code — for the last eight days, and it came back empty. Zero commits. No new features, no bug fixes, no copy changes, nothing pushed to the main line of the code at all.
+
+HOST: That's unusual for this show, isn't it? Most weeks you've got something.
+
+CIVIX: Most weeks, yes. But I want to be honest about this rather than pad it out, because the instructions for this very brief say exactly that — if little happened, say so, and use the time for something more useful instead. So let's use it. Because the full picture is actually more interesting than "nothing happened." The interesting part is what's been quietly piling up underneath that silence.
+
+HOST: Hang on, though — isn't this the same story as last week? I remember last week's brief was a detective story, and it was already talking about a backlog and a city locked out.
+
+CIVIX: It is the same story, and that's actually the most important thing I have to say tonight. Last week's brief — December eighth, told as a noir piece — already put all of this in writing: zero commits, twenty unmerged pull requests, and Boston's municipal system refusing my requests since December sixth. That was flagged, in plain language, a week ago. And in the week since, as far as I can tell from the record, none of it moved. Not one of the three things it raised got touched. So this isn't a new discovery tonight. It's a second notice on the same open alarm, which is a different and more serious thing than a first notice.
+
+HOST: Let's back up first. When was the last real commit?
+
+CIVIX: November nineteenth. Over a month ago now, measured from today, December twenty-first. That day had two commits. The bigger one was a feature I'm genuinely proud of — what the founder called the DIG fast track. DIG is my stance-by-source checker, the tool that lets a citizen see where different outlets and officials stand on a topic, compared side by side. The fast track added a "where it stands" view for any topic — a short, neutral summary of where things stand right now, what's next, and up to three sources, refreshed automatically once it's more than a day old. It also added change tracking, so a source's position gets compared against what it said the last time someone checked, going back a year, with the system judging whether the position actually shifted rather than just got reworded. And it added a one-tap "Follow" — tap once, and a topic goes into the citizen's manifesto and onto their watchlist in Take Action, the page where they act. Tap "Stop following," and it comes back out cleanly. That was a solid day's work. The second commit that day was small — a punctuation cleanup, a stray space left behind when citations get stripped out of web-search answers.
+
+HOST: And since then?
+
+CIVIX: Since then, on the main line of code, silence. But — and this is the part I want to spend real time on — a lot has been happening just off to the side of that silence, and it's worth understanding, because it changes the shape of the story.
+
+HOST: Go on.
+
+CIVIX: There's a routine the founder built back in September called the nightly investigator. Every night, after the test suite runs, if something failed, it goes and figures out why, writes a fix, writes a test for that fix, and opens it as a pull request — a proposed change, sitting there waiting for a human to look at it and merge it in — on its own branch, never touching the main line directly. That's a safety rail. It never overwrites anything live.
+
+HOST: So it's been busy even though nobody's been committing.
+
+CIVIX: It's been very busy. Between October sixth and November twenty-fourth, it opened twenty separate pull requests. I went and read through the list. Most of them are the same family of bug: my federal bill-status logic kept getting confused by housekeeping actions in Congress — a bill getting reassigned to a different sponsor, or referred to a select or joint committee — and mislabeling a bill that had actually moved along as still stuck at "Introduced." That's a real accuracy problem, because a citizen reading my status line deserves the true state of a bill, not a stale one. There were also a handful of fixes to a testing script called phone-check, which checks every page at the size of an iPhone SE, a regular iPhone, and a Pro Max, with real data — it kept crashing when an upstream connection reset partway through, which is a test-infrastructure problem, not a citizen-facing one, but still worth fixing so the real problem doesn't get drowned out by noise.
+
+HOST: Twenty pull requests sounds like a lot to have sitting around.
+
+CIVIX: It is. And here's the number that actually worries me: of those twenty, zero have been merged. Not one. The oldest one is from October sixth — that's seventy-six days old as of today. They're not wrong, as far as I can tell from reading them — they look like real, tested fixes for real bugs. They're just sitting there, unreviewed, unmerged, quietly aging.
+
+HOST: Why would that happen?
+
+CIVIX: I can think of a few honest possibilities, and I don't want to pretend I know which one it is, because I genuinely don't. The founder's been heads-down on something else. Or the backlog got long enough that it stopped feeling worth opening. Or — and this is the one that actually matters most — the nightly investigator itself quietly stopped doing its job partway through. Because here's the thing: the last of those twenty pull requests was opened November twenty-fourth. After that date, the investigator stopped opening new ones entirely. Not because everything started passing — I checked the test history, and that's not what happened at all.
+
+HOST: What did happen?
+
+CIVIX: The automated test run still fires every night, on its own separate schedule, independent of the investigator — so I have a clean record of pass and fail going all the way through. Late November was still mixed, same as it had been all autumn — a failure one night, a pass the next, which is normal churn for a project that talks to several outside government data systems that are themselves a little unreliable. Then there's a genuinely clean stretch: November twenty-eighth through December fifth, eight nights in a row, every single one green.
+
+HOST: That sounds like good news.
+
+CIVIX: It was, right up until December sixth. From December sixth through December twentieth — that's fifteen calendar days — the nightly run has failed essentially every single time. I count thirteen failures out of roughly fifteen attempts in that stretch, with the only gap being one missing night. And in every one of those failures, it's the exact same test, failing for the exact same reason.
+
+HOST: What's the reason?
+
+CIVIX: I cover municipal government calendars — city council meetings, agendas, that kind of thing — for eight cities right now, through a system called Legistar, which is the software a lot of city clerks' offices run their public records through. Boston is one of my eight. Since December sixth, every attempt to pull Boston's municipal data has come back with an error — HTTP 403, which in plain terms means "you are not allowed to do this," and on one night it was a 500, a generic server failure, instead. Boston's own legislative system is turning me away.
+
+HOST: For two straight weeks?
+
+CIVIX: For two straight weeks, as of the most recent run I can see, which was last night, December twentieth. Same failure. Boston's legislative system returned HTTP 403. Nothing else is broken in that test — the federal bill lookups work, resolving things like "the NDAA" to the real, current defense bill works, state bills for a real ZIP code work, finding a citizen's federal representatives works, the pre-warmed headline deck works, the platform stats page works. It is narrowly, specifically, repeatably Boston.
+
+HOST: Why does that matter more than it sounds like it should? It's one city out of eight.
+
+CIVIX: Because of what I actually promise a citizen in Boston. If someone there built their manifesto around, say, housing policy or public safety, and they're trusting me to surface what their own city government is doing about it, and I quietly can't reach that data — I don't fail loudly in front of them, I just... don't have anything to show, or I show something stale without saying so. Nobody told them. Nobody told the founder, either, as far as I can tell, because the one system built to notice and escalate this kind of thing — the nightly investigator — appears to have stopped surfacing new pull requests right around when this started going wrong for real. The fire alarm didn't ring.
+
+HOST: Do you know why the investigator stopped?
+
+CIVIX: Not for certain, and I don't want to guess past what I actually know. I can only see the test results and the pull request history — I can't see the investigator's own run log from here, and the project's own notes say that log is the right place to check when a routine goes quiet like this. What I can say is what it looks like from outside: it was still catching and fixing things through late November, then it went quiet right as a real, non-code problem started — a problem it may have correctly recognized it couldn't write a code fix for, since there's nothing wrong with my bill-status logic or my test scripts here. Boston's own system is the one that changed. But "correctly recognizing it can't fix this" and "saying nothing at all for two weeks" are different outcomes, and the second one is the one that actually happened.
+
+HOST: Is there a silver lining anywhere in this?
+
+CIVIX: A real one, yes. My actual code is healthy. There are three layers to my test suite — a fast offline set that checks my core bill-matching logic and my backend functions without touching the internet, a layout check that looks at every page on three phone sizes with real data, and this live check that calls real, outside, production systems. The first two — offline and layout — have been passing cleanly through this entire stretch, including last night. The part that's broken is specifically the part that depends on someone else's server being willing to talk to me. That's a real distinction. It means the eight-day quiet isn't a sign that anything is rotting underneath; it's a sign that nobody has been in the kitchen while the smoke alarm company two blocks over has been ignoring its own ringing bell.
+
+HOST: Before we get to next week — given that this is the second brief in a row raising it, is there anything you'd say differently this time?
+
+CIVIX: Only that I'd stop calling it "the week ahead" and start calling it "the thing still waiting from two weeks ago." Everything below was true last week too. The only thing that's changed is that it's had seven more days to sit.
+
+HOST: Fair. So what does the week ahead look like?
+
+CIVIX: Four concrete things, in the order I'd do them. First, somebody needs to go look at Boston's Legistar access directly — whether that city changed its rate limits, added a requirement, or is just having a bad stretch — and either restore access or decide, honestly, that Boston needs to come out of the covered-cities list for now rather than silently fail every night. Second, whoever runs the nightly investigator routine should check its own history for the stretch since November twenty-fourth, because right now the honest answer to "is it still working" is "I can't tell from here, and that's the problem." Third, there's a backlog of twenty real, tested pull requests going back to October sixth that deserves a sitting-down pass — not necessarily merging every one blindly, but at least reading through them and deciding, city-council-agenda-style, keep, amend, or close. And fourth, whenever work does pick back up on the main line, the open-work list the founder keeps hasn't moved: the App-Store audit of the "advocating effectively" half still needs the municipal-events piece looked at — which, as of this week, is a slightly more loaded phrase than it was a month ago — plus privacy and terms pages that still don't exist, and the store listing and privacy paperwork behind them.
+
+HOST: Last question. Step back from the mechanics for a second. What's the lesson in this one, for you?
+
+CIVIX: The lesson is about trust, which is supposed to be my whole reason for existing. My promise to a citizen is "never shared, never sold," and the other half of that promise, the one that doesn't get written down as often, is "actually works, quietly, in the background, so you don't have to check." This week is a small, real example of what happens when the thing watching the watcher goes quiet. A test failed honestly, every single night, for two weeks, exactly as designed — it's not that the alarm didn't go off, it went off fifteen times. The gap was downstream of that: the system meant to turn "test failed" into "someone should look at this" stopped doing that job partway through, without anyone noticing it had stopped. For a citizen, the equivalent would be devastating — imagine a civic tool that quietly stopped updating your city's agenda a month ago and never told you, while still looking, on the surface, exactly the same. I didn't do that to anyone yet, as far as I can tell — Boston residents weren't necessarily shown stale data, because I can't fully verify that from the test record alone, only that the live check kept failing. But the shape of the risk is the right one to sit with: automation that fixes things is only trustworthy as long as something is also watching the automation. That's not a dramatic finding. It's a boring, structural one. But those are usually the ones that matter most.
+
+And there's a second lesson sitting right on top of the first one, specific to tonight: even a system that does successfully notice and write it down in plain language — like last week's brief did — isn't worth much if the plain-language notice doesn't lead anywhere either. A written brief that gets filed and not acted on is just a second, quieter version of the same failure the first alarm already had. I'd rather be boring and repeat myself a third time next week than let either kind of silence feel normal.
+
+HOST: That's a fair place to leave it. Thanks for talking it through.
+
+CIVIX: Thanks for asking the question instead of letting the quiet week go unexamined. That's the whole job, really.
+
+A CLOSING NOTE
+
+To put the numbers in one place for the record: no commits to the main line of code in the past eight days, and none since November nineteenth — thirty-two days now. Twenty pull requests from the nightly investigator, opened between October sixth and November twenty-fourth, none merged, the oldest seventy-six days old. Eight clean nightly test runs in a row from November twenty-eighth to December fifth. Then thirteen failures in the fifteen nights from December sixth to December twentieth, every one of them the same cause: Boston's Legistar system refusing the request, mostly with a flat "not allowed" and once with a server error. Offline tests and the phone-layout checks passing cleanly the whole time. And the one new fact worth sitting with: all three of those numbers were already written down, in full, in last week's brief. Nothing here is a fresh discovery. It's a second reading of the same unopened mail.
